@@ -1,70 +1,181 @@
-# AI-Powered Mock Interview Platform
+# Smart AI Interview Preparation Platform
 
-## Tech Blog and Products
-[DevBlog](https://www.devblog.blog/)
+An AI-powered interview preparation platform that helps candidates practice technical interviews, receive personalized feedback, and improve their interview performance. The platform combines Generative AI, Retrieval-Augmented Generation (RAG), and resume-based personalization to create a smarter interview preparation experience.
 
+## 🚀 Key Features
 
-<img width="1901" height="874" alt="Screenshot 2026-02-08 153126" src="https://github.com/user-attachments/assets/39ced7a0-22a4-4329-93a5-0d9991dba2c9" />
+- **AI-Powered Mock Interviews:** Generate interview questions based on the selected job role, technology, and experience level.
+- **Personalized Interview Preparation:** Customize interview sessions according to the candidate's profile and requirements.
+- **AI-Based Answer Evaluation:** Analyze candidate responses and generate detailed feedback.
+- **Adaptive Follow-Up Questions:** Support more personalized interview practice through AI-generated questions.
+- **Resume Parsing:** Upload PDF resumes and extract relevant candidate information.
+- **Resume-Based RAG:** Process resume content into chunks, generate embeddings, and retrieve relevant information to personalize interview questions.
+- **Voice-Based Answer Input:** Capture spoken responses and transcribe them for evaluation.
+- **Performance Reports:** Review feedback, strengths, weaknesses, and suggestions for improvement.
+- **Interview History:** Access previously completed interview sessions and their feedback.
+- **Secure Authentication:** Manage user authentication using Clerk.
 
+## 🛠️ Technology Stack
 
-## Description
-This is an advanced and interactive AI-powered mock interview platform designed to help job seekers practice and improve their interview skills. Built with Next.js, Tailwind CSS, and Gemini Api,PostgreSQL, Drizzle ORM, it provides users with a good interview experience to enhance their chances of landing their dream job.
+| Category | Technologies |
+|---|---|
+| Frontend | Next.js, React.js, Tailwind CSS |
+| Backend | Next.js API Routes, Node.js |
+| AI Integration | Google Gemini API |
+| AI Architecture | RAG, Embeddings, Vector Similarity Retrieval |
+| Database | PostgreSQL (Neon) |
+| ORM | Drizzle ORM |
+| Authentication | Clerk |
+| Resume Processing | PDF Parsing |
+| Voice Input | Speech Recognition and Transcription |
+| Version Control | Git, GitHub |
 
-## Features
-- AI-driven Interview: interview questions and feedback powered by AI.
-- Personalized Interview Experiences: Tailor interview sessions based on job roles and industries.
-- User Experience Level Questions: Questions are adjusted based on the user's experience level, ensuring relevance and appropriate difficulty.
-- Detailed Feedback and Insights: Receive detailed feedback on your performance, including strengths, areas for improvement, and actionable tips.
-- Question Bank: Access a wide range of interview questions across different domains and difficulty levels.
-- Overall Grade: Receive an overall grade for each interview session, providing a quick assessment of your performance.
-- Recent Interviews: Easily access and review your recent interview sessions directly from the home page.
+## 🧠 Resume-Based RAG Pipeline
 
-## Getting Started
-To get started with the AI-Powered Mock Interview Platform, follow these steps:
+The platform uses Retrieval-Augmented Generation to make interview preparation more personalized.
 
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/modamaan/Ai-mock-Interview.git
+1. **Resume Upload:** The candidate uploads their resume in PDF format.
+2. **Text Extraction:** Extract relevant textual information from the uploaded PDF.
+3. **Text Chunking:** Divide the extracted content into smaller, meaningful chunks.
+4. **Embedding Generation:** Convert text chunks into numerical vector representations.
+5. **Information Retrieval:** Retrieve relevant resume information based on the interview context.
+6. **Context-Aware Generation:** Provide the retrieved information to the AI model to generate personalized interview questions.
 
-2. Navigate to the project directory:
-   ```bash
-   cd ai-mock-interview
+### RAG Workflow
 
-3. Install dependencies by running: `npm install` or `yarn install`
+```text
+       Candidate Resume (PDF)
+                 |
+                 v
+          PDF Text Extraction
+                 |
+                 v
+             Chunking
+                 |
+                 v
+         Embedding Generation
+                 |
+                 v
+          Resume Information
+                 |
+                 v
+       Relevant Context Retrieval
+                 |
+                 v
+        Gemini AI Integration
+                 |
+                 v
+     Personalized Interview Questions
+```
 
-4. Start the Server `npm run dev` or `yarn dev`
+## ⚙️ Getting Started
 
-5. Access the Application: Open your browser and go to http://localhost:3000 to access the application.
+Follow these instructions to run the project locally.
 
-## Technologies Used
-- Next.js: A React framework for building server-side rendered and static web applications.
-- Gemini API: Provides an interface for accessing the AI interview functionalities.
-- PostgreSQL: A powerful, open-source object-relational database system.
-- Neon Serverless: A serverless deployment for PostgreSQL, offering scalability and ease of use.
-- Drizzle ORM: An ORM that makes database interactions simpler and more intuitive.
+### Prerequisites
 
-## Usage
-To use the AI-Powered Mock Interview Platform, follow these guidelines:
-- Create an Account: Sign up to start your mock interview sessions.
-- Choose Interview Type: Select the type of interview (e.g., technical, behavioral) and job role
-- Start Interview: Begin your mock interview and respond to the AI-generated questions.
-- Receive Feedback: After completing the interview, get detailed feedback and insights to improve.
-- Review Recent Interviews: Access your most recent interviews directly from the home page for quick review and continued improvement.
+- Node.js
+- npm
+- PostgreSQL database (Neon or another compatible PostgreSQL instance)
+- Google Gemini API key
+- Clerk account and API credentials
 
-## Feedback
+### 1. Clone the repository
 
-If you have any feedback, please reach me at [mohamedamaan319@gmail.com](mailto:mohamedamaan319@gmail.com) or connect with me on [LinkedIn](https://www.linkedin.com/in/mohamedamaan319/).
+```bash
+git clone https://github.com/Pra1221/Smart-AI-Interview-Preparation-Platform.git
+```
 
+### 2. Navigate to the project directory
 
-## Contributing
-Contributions are welcome! If you'd like to contribute to this project, please follow these steps:
-1. Fork this repository.
-2. Create a new branch for your feature or bug fix.
-3. Make your changes and commit them to your branch.
-4. Push your changes to your forked repository.
-5. Submit a pull request to the main repository.
+```bash
+cd Smart-AI-Interview-Preparation-Platform
+```
 
+### 3. Install dependencies
 
-## Support
+```bash
+npm install
+```
 
-Show your support by 🌟 the project!!
+### 4. Configure environment variables
+
+Create a `.env` file in the root directory and configure the credentials required by the application.
+
+Add your database connection string, Gemini API credentials, and Clerk authentication credentials using the environment variable names expected by the application.
+
+**Important:** Never commit your actual API keys, database credentials, or other secrets to GitHub.
+
+### 5. Configure the database
+
+Run the database schema migration/push command:
+
+```bash
+npm run db:push
+```
+
+### 6. Start the development server
+
+```bash
+npm run dev
+```
+
+### 7. Open the application
+
+Visit:
+
+```text
+http://localhost:3000
+```
+
+## 📁 Project Structure
+
+```text
+Smart-AI-Interview-Preparation-Platform/
+│
+├── app/
+│   ├── api/
+│   │   ├── interviews/
+│   │   ├── resume/
+│   │   └── transcribe/
+│   │
+│   ├── dashboard/
+│   └── ...
+│
+├── components/
+│
+├── lib/
+│
+├── public/
+│
+├── utils/
+│   ├── embedding.js
+│   ├── pdfParser.js
+│   ├── resumeChunker.js
+│   ├── resumeProfilePrompt.js
+│   └── resumeRetriever.js
+│
+├── drizzle.config.js
+├── package.json
+├── .env
+└── README.md
+```
+
+## 🔮 Future Enhancements
+
+- Real-time AI interview conversations.
+- Advanced candidate performance analytics.
+- Support for additional document formats.
+- More sophisticated adaptive questioning.
+- Expanded interview categories and technical assessments.
+
+## 👨‍💻 Author
+
+**Prachi**
+
+GitHub: [@Pra1221](https://github.com/Pra1221)
+
+---
+
+⭐ If you find this project interesting, consider giving the repository a star!
+
