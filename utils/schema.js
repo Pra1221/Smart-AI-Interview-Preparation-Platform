@@ -8,6 +8,10 @@ export const MockInterview = pgTable('mockInterview', {
     jobPosition: varchar('jobPosition').notNull(),
     jobDesc: varchar('jobDesc').notNull(),
     jobExperience: varchar('jobExperience').notNull(),
+
+    resumeText: text("resumeText"),
+    candidateProfile: text("candidateProfile"),
+
     createdBy: varchar('createdBy').notNull(),
     createdAt: varchar('createdAt'),
     mockId: varchar('mockId').notNull()
@@ -154,4 +158,20 @@ export const Newsletter = pgTable('newsletter', {
     newEmail: varchar('newEmail'),
     newMessage: text('newMessage'),
     createdAt: varchar('createdAt')
+});
+
+export const Resume = pgTable("resume", {
+  id: serial("id").primaryKey(),
+  userEmail: varchar("userEmail").notNull(),
+  fileName: varchar("fileName").notNull(),
+  resumeText: text("resumeText").notNull(),
+  createdAt: varchar("createdAt")
+});
+
+export const ResumeChunk = pgTable("resume_chunk", {
+  id: serial("id").primaryKey(),
+  userEmail: varchar("userEmail").notNull(),
+  content: text("content").notNull(),
+  embedding: text("embedding").notNull(),
+  createdAt: varchar("createdAt"),
 });

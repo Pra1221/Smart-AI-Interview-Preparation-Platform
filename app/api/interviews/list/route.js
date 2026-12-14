@@ -20,6 +20,7 @@ export async function GET() {
       return NextResponse.json({ error: "User email not found" }, { status: 400 });
     }
 
+    console.log("TABLE NAME:", MockInterview[Symbol.for("drizzle:Name")] || MockInterview);
     const result = await db
       .select()
       .from(MockInterview)

@@ -5,6 +5,7 @@ import { MockInterview } from "@/utils/schema";
 import { createChatSession } from "@/utils/GeminiAIModal";
 import { rateLimit } from "@/utils/rateLimit";
 import { v4 as uuidv4 } from "uuid";
+import { retrieveResumeContext } from "@/utils/resumeRetriever";
 
 // POST /api/interviews — generate questions via Gemini and save interview
 export async function POST(request) {
@@ -25,7 +26,14 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-    const { jobPosition, jobDesc, jobExperience } = body;
+
+    const {
+      jobPosition,
+      jobDesc,
+      jobExperience,
+      resumeText,
+      candidateProfile,
+    } = body;
 
     // Validate
     if (!jobPosition?.trim() || !jobDesc?.trim() || !jobExperience?.trim()) {
@@ -46,22 +54,92 @@ export async function POST(request) {
     const description = sanitize(jobDesc);
     const experience = sanitize(jobExperience);
 
+    const ragQuery = `
+    Job Position: ${position}
+    Job Description: ${description}
+    Required interview skills, technical knowledge, projects, and relevant candidate experience
+    `;
+
+    const retrievedResumeContext = await retrieveResumeContext(
+      user.primaryEmailAddress?.emailAddress ?? "",
+      ragQuery,
+      4
+    );
+
+    console.log("========== RAG RETRIEVED CONTEXT ==========");
+    console.log(retrievedResumeContext);
+    console.log("===========================================");
+
     // Generate questions with Gemini
-    const prompt = `Generate 5 interview questions and answers for:
-Job Position: ${position}
-Job Description: ${description}
-Years of Experience: ${experience}
+    const prompt = `
+    You are an expert interviewer conducting a structured professional interview.
 
-Please provide a valid JSON array with this exact format:
-[
-  {
-    "Question": "Your interview question here?",
-    "Answer": "Your detailed answer here."
-  }
-]
+    Candidate Information:
+    Job Position: ${position}
+    Job Description / Required Skills: ${description}
+    Years of Experience: ${experience}
 
-Keep questions professional and relevant to the job requirements.`;
+    Candidate Resume Profile:
+    ${JSON.stringify(candidateProfile || {})}
 
+    Retrieved Resume Context from RAG:
+    ${retrievedResumeContext || "No relevant resume context available"}
+
+    Generate exactly 10 interview questions with detailed reference answers.
+
+    First, internally analyze the job position and job description and determine the interview domain.
+
+    If the role is related to Software Engineering, Software Development, Computer Science,
+    Backend Development, Frontend Development, Full Stack Development, or a general technical SDE role,
+    generate a structured technical interview covering:
+
+    1. Data Structures and Algorithms
+    2. SQL
+    3. Database Management Systems (DBMS)
+    4. Computer Networks
+    5. Object-Oriented Programming (OOP)
+    6. Operating Systems
+    7. System Design
+    8. Candidate Project
+    9. Candidate Project
+    10. Resume-based technical or problem-solving question
+
+    For candidate project questions:
+    - Analyze only projects actually present in the candidate's resume.
+    - Ask technical questions about technologies, algorithms, architecture, models, or design decisions used in those projects.
+    - If a Deep Learning or Machine Learning project exists, ask a relevant technical question about it.
+    - If a Web Development, distributed system, networking, or software project exists, ask a relevant technical question about it.
+
+    Otherwise, if the job role belongs to another domain:
+    - Determine the most important skills, concepts, responsibilities, and knowledge areas for that specific job.
+    - Generate 10 interview questions relevant to that role and job description.
+    - Use the candidate's resume to personalize appropriate questions.
+    - Include project, experience, education, or skill-based questions only when supported by the resume.
+    - Choose the interview topics dynamically based on the actual role.
+    - Do not force Data Structures, SQL, DBMS, Computer Networks, OOP, Operating Systems, or System Design unless they are relevant to the role.
+
+    General rules:
+    - Do not invent projects, technologies, programming languages, internships, work experience, or achievements.
+    - Do not assume a resume contains a particular section or detail.
+    - If resume information is missing, generate a role-relevant general question instead.
+    - Questions should resemble realistic placement or professional interview questions.
+    - Match the difficulty to the candidate's years of experience.
+    - Avoid repeating the same concept in multiple questions.
+
+    Return ONLY a valid JSON array in this exact format:
+
+    [
+      {
+        "Question": "Interview question here?",
+        "Answer": "Detailed reference answer here."
+      }
+    ]
+
+    Do not include markdown.
+    Do not include code fences.
+    Do not include notes.
+    Do not include explanations outside the JSON array.
+    `;
     const session = createChatSession();
     const aiResult = await session.sendMessage(prompt);
     let responseText = aiResult.response.text();
@@ -107,9 +185,14 @@ Keep questions professional and relevant to the job requirements.`;
     await db.insert(MockInterview).values({
       mockId,
       jsonMockResp: cleanedResponse,
+
       jobPosition: position,
       jobDesc: description,
       jobExperience: experience,
+
+      resumeText,
+      candidateProfile,
+
       createdBy: userEmail,
       createdAt,
     });

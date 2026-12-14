@@ -19,6 +19,7 @@ const AddNewInterview = () => {
   const [jobPosition, setJobPosition] = useState("");
   const [jobDesc, setJobDesc] = useState("");
   const [jobExperience, setJobExperience] = useState("");
+  const [resumeFile, setResumeFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
@@ -32,16 +33,49 @@ const AddNewInterview = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    console.log("ON SUBMIT CALLED");
     setLoading(true);
     setError("");
 
     try {
+      let resumeText = "";
+      let candidateProfile = null;
+      if (resumeFile) {
+        const formData = new FormData();
+        formData.append("resume", resumeFile);
+
+        const resumeRes = await fetch("/api/resume/upload", {
+          method: "POST",
+          body: formData,
+        });
+
+        const resumeData = await resumeRes.json();
+
+        console.log("Resume Upload Response:", resumeData);
+
+        resumeText = resumeData.resumeText;
+        candidateProfile = resumeData.candidateProfile;
+
+        if (!resumeRes.ok) {
+          setError(resumeData.error || "Failed to upload resume.");
+          return;
+        }
+        console.log("Resume upload finished. Calling /api/interviews...");
+      }
+
+      console.log("Before calling /api/interviews");
       const res = await fetch("/api/interviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jobPosition, jobDesc, jobExperience }),
+        body: JSON.stringify({
+          jobPosition,
+          jobDesc,
+          jobExperience,
+          resumeText,
+          candidateProfile,
+        }),
       });
-
+      console.log("After calling /api/interviews", res.status);
       const data = await res.json();
 
       if (!res.ok) {
@@ -52,7 +86,8 @@ const AddNewInterview = () => {
       setOpenDialog(false);
       clearForm();
       router.push("/dashboard/interview/" + data.mockId);
-    } catch {
+    } catch (error) {
+      console.error("FULL ERROR:", error);
       setError("Network error. Please check your connection and try again.");
     } finally {
       setLoading(false);
@@ -132,6 +167,21 @@ const AddNewInterview = () => {
                       }}
                     />
                   </div>
+                </div>
+                <div className="my-5">
+                  <label className="text-black">
+                    Upload Resume (PDF)
+                  </label>
+
+                  <Input
+                    type="file"
+                    accept=".pdf"
+                    className="mt-1"
+                    onChange={(e) => {
+                      setResumeFile(e.target.files[0]);
+                      console.log("Selected File:", e.target.files[0]);
+                    }}
+                  />
                 </div>
                 <div className="flex gap-5 justify-end">
                   <Button

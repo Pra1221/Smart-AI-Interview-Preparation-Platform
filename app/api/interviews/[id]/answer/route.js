@@ -32,16 +32,57 @@ export async function POST(request, { params }) {
     }
 
     // Build Gemini feedback prompt
-    const feedbackPrompt = `Question: ${question}
-User Answer: ${userAns}
+    const feedbackPrompt = `
+    You are a strict technical interviewer evaluating a candidate's interview answer.
 
-Evaluate the user's answer for the given interview question.
-Provide a rating out of 10 and feedback (3-5 lines) for improvement.
-Respond in this exact JSON format:
-{
-  "rating": 7,
-  "feedback": "Your feedback here."
-}`;
+    Interview Question:
+    ${question}
+
+    Reference Answer:
+    ${correctAns || "No reference answer available"}
+
+    Candidate Answer:
+    ${userAns}
+
+    Evaluate the candidate's answer based on:
+
+    1. Technical correctness
+    2. Relevance to the question
+    3. Coverage of important concepts
+    4. Depth of explanation
+    5. Clarity of explanation
+
+    Compare the candidate answer with the reference answer when a reference answer is available.
+
+    Do not reward an answer merely for using technical keywords.
+    Identify incorrect claims, missing concepts, and incomplete explanations.
+
+    Return a rating from 0 to 10.
+
+    Rating guideline:
+    0-2: Incorrect or almost no relevant understanding
+    3-4: Major conceptual gaps
+    5-6: Partially correct but incomplete
+    7-8: Correct with minor gaps
+    9: Strong and technically detailed
+    10: Exceptional, complete, and interview-ready
+
+    Provide concise but specific feedback explaining:
+    - What the candidate did well
+    - What was technically incorrect or missing
+    - How the answer can be improved
+
+    Respond ONLY in this exact JSON format:
+
+    {
+      "rating": 7,
+      "feedback": "Specific technical feedback here."
+    }
+
+    Do not include markdown.
+    Do not include code fences.
+    Do not include any text outside the JSON object.
+    `;
 
     const session = createChatSession();
     const aiResult = await session.sendMessage(feedbackPrompt);

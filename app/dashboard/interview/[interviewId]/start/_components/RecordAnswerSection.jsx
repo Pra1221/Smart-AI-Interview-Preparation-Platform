@@ -74,7 +74,8 @@ const RecordAnswerSection = ({
       setUserAnswer(updatedAnswer);
       // Save once transcription is done
       await saveAnswer(updatedAnswer);
-    } catch {
+    } catch (error) {
+      console.error("TRANSCRIPTION ERROR:", error);
       toast.error("Error transcribing audio. Please try again.");
     } finally {
       setLoading(false);
@@ -131,11 +132,23 @@ const RecordAnswerSection = ({
         )}
       </div>
 
-      {userAnswer && (
-        <div className="mt-4 p-3 bg-gray-100 rounded-lg w-[30rem] text-sm text-gray-700">
-          <strong>Your answer:</strong> {userAnswer}
-        </div>
-      )}
+      <div className="mt-4 w-[30rem]">
+        <textarea
+          value={userAnswer}
+          onChange={(e) => setUserAnswer(e.target.value)}
+          placeholder="Type your answer here..."
+          rows={5}
+          className="w-full p-3 border rounded-lg resize-none text-sm"
+        />
+
+        <Button
+          className="mt-2 w-full"
+          onClick={() => saveAnswer(userAnswer)}
+          disabled={loading || userAnswer.trim().length <= 10}
+        >
+          {loading ? "Saving..." : "Submit Typed Answer"}
+        </Button>
+      </div>
 
       <div className="md:flex mt-4 md:mt-8 md:gap-5">
         <div className="my-4 md:my-0">
